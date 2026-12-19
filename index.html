@@ -10,7 +10,7 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 1rem;
+            gap: 1em;
             color: white;
         }
 
@@ -24,14 +24,14 @@
         #game {
             display: flex;
             flex-direction: column;
-            gap: .5rem;
-            --cell-size: 5rem;
+            gap: .5em;
+            --cell-size: 5em;
         }
         #game > .row {
             display: flex;
             flex-direction: row;
             justify-content: center;
-            gap: .5rem;
+            gap: .5em;
         }
         #game > .row > .cell {
             display: flex;
@@ -39,12 +39,12 @@
             justify-content: center;
 
             background: linear-gradient(to bottom, #726b95, #625c81);
-            border-radius: .5rem;
-            border: solid .2rem transparent;
+            border-radius: .5em;
+            border: solid .2em transparent;
 
             width: var(--cell-size);
             height: var(--cell-size);
-            padding: .25rem;
+            padding: .25em;
             text-wrap: auto;
             text-transform: uppercase;
             font-family: sans-serif;
@@ -89,14 +89,14 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: .5rem;
+            gap: .5em;
 
-            border-radius: .5rem;
-            border: solid .2rem transparent;
+            border-radius: .5em;
+            border: solid .2em transparent;
 
-            width: calc(var(--cell-size) * var(--row) + (.5rem + .5rem) * (var(--row) - 1));
+            width: calc(var(--cell-size) * var(--row) + (.5em + .5em) * (var(--row) - 1));
             height: var(--cell-size);
-            padding: .25rem;
+            padding: .25em;
             text-wrap: auto;
             text-transform: uppercase;
             font-family: sans-serif;
@@ -115,12 +115,12 @@
         #lives {
             display: flex;
             flex-direction: row;
-            gap: .5rem;
+            gap: .5em;
         }
         #lives > span {
-            width: 1rem;
-            height: 1rem;
-            border: solid .2rem white;
+            width: 1em;
+            height: 1em;
+            border: solid .2em white;
             border-radius: 100%;
         }
         #lives > span.left {
@@ -130,7 +130,7 @@
         #controls {
             display: flex;
             flex-direction: row;
-            gap: .5rem;
+            gap: .5em;
         }
         
         body:not(.lost) .on-lost {
@@ -142,13 +142,13 @@
 
         button {
             background: linear-gradient(to bottom, #726b95, #625c81);
-            border-radius: .5rem;
-            border: solid .2rem #8a82b3;
-            padding: 1rem;
-            padding-left: 1.5rem;
-            padding-right: 1.5rem;
+            border-radius: .5em;
+            border: solid .2em #8a82b3;
+            padding: 1em;
+            padding-left: 1.5em;
+            padding-right: 1.5em;
             color: white;
-            font-size: 1rem;
+            font-size: 1em;
         }
         button:hover {
             scale: 105%;
@@ -173,6 +173,17 @@
             40% { scale: 125%; }
             60% { scale: 125%; }
             100% {}
+        }
+
+        @media screen and (max-width: 480px) {
+            body {
+                font-size: .8rem;
+            }
+        }
+        @media screen and (max-width: 400px) {
+            body {
+                font-size: .7rem;
+            }
         }
     </style>
 </head>
