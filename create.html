@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body {
+            background: #38354a;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+        section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: .5rem;
+        }
+        section > div {
+            display: flex;
+            flex-direction: row;
+            gap: .5rem;
+        }
+        input {
+            width: 5rem;
+            height: 5rem;
+            font-family: sans-serif;
+            text-transform: uppercase;
+            background: linear-gradient(to bottom, #726b95, #625c81);
+            border: solid .2rem transparent;
+            border-radius: .5rem;
+            color: white;
+        }
+        input.connection {
+            width: 25rem;
+            height: 2rem;
+        }
+
+        button {
+            background: linear-gradient(to bottom, #726b95, #625c81);
+            border-radius: .5rem;
+            border: solid .2rem #8a82b3;
+            padding: 1rem;
+            padding-left: 1.5rem;
+            padding-right: 1.5rem;
+            color: white;
+            font-size: 1rem;
+        }
+        button:hover {
+            scale: 105%;
+            cursor: pointer;
+            border-color: #10c0db;
+        }
+        button:disabled {
+            opacity: 50%;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <input id="title" class="connection" placeholder="otsikko">
+    <input id="by" class="connection" placeholder="tekijä">
+    <section id="one">
+        <input class="connection" placeholder="yksin">
+        <div><input></div>
+    </section>
+    <section id="two">
+        <input class="connection" placeholder="kaksin">
+        <div><input><input></div>
+    </section>
+    <section id="three">
+        <input class="connection" placeholder="kolmin">
+        <div><input><input><input></div>
+    </section>
+    <section id="four">
+        <input class="connection" placeholder="nelin">
+        <div><input><input><input><input></div>
+    </section>
+    <section id="five">
+        <input class="connection" placeholder="viisin">
+        <div><input><input><input><input><input></div>
+    </section>
+    <button disabled id="b-copy">kopioi linkki tähän</button>
+    <script defer type="module">
+        // @ts-check
+
+        import { Base64 } from "https://cdn.jsdelivr.net/npm/js-base64@3.9.11/base64.mjs";
+
+        const copyH3 = /** @type {HTMLHeadingElement} */ (document.querySelector("#copied"));
+        const copyBtn = /** @type {HTMLButtonElement} */ (document.querySelector("#b-copy"));
+
+        const inputs = Array.from(document.querySelectorAll("input"));
+        inputs.forEach(i => i.addEventListener("input", () => {
+            copyBtn.disabled = inputs.some(i => i.value.length === 0);
+        }));
+
+        copyBtn.addEventListener("click", () => {
+            /**
+             * @param p {ParentNode}
+             * @param id {string}
+             */
+            function getValue(p, id) {
+                const inp = /** @type {HTMLInputElement} */ (p.querySelector(id));
+                return inp.value;
+            }
+            const obj = {
+                title: getValue(document, "#title"),
+                by: getValue(document, "#by"),
+                /** @type {{ [key: string]: { connection: string, values: string[] } }} */
+                categories: {},
+            };
+            document.querySelectorAll("section").forEach(s => {
+                obj.categories[s.id] = {
+                    connection: getValue(s, ".connection"),
+                    values: Array.from(s.querySelectorAll("div > input"))
+                        .map(i => (/** @type {HTMLInputElement} */ (i)).value),
+                };
+            });
+            let href = window.location.href;
+            href = href.slice(0, href.lastIndexOf("/"));
+            const url = `${href}/index.html?game=${Base64.encodeURI(JSON.stringify(obj))}`;
+            navigator.clipboard.writeText(url)
+                .then(r => {
+                    alert("kopioitu (:");
+                })
+                .catch(e => {
+                    alert("ei kyennyt kopioimaan nyyh ):");
+                });
+        });
+    </script>
+</body>
+</html>
