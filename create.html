@@ -10,43 +10,44 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 1rem;
+            gap: 1em;
         }
         section {
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: .5rem;
+            gap: .5em;
         }
         section > div {
             display: flex;
             flex-direction: row;
-            gap: .5rem;
+            gap: .5em;
         }
         input {
-            width: 5rem;
-            height: 5rem;
+            width: 5em;
+            height: 5em;
+            font-size: 1em;
             font-family: sans-serif;
             text-transform: uppercase;
             background: linear-gradient(to bottom, #726b95, #625c81);
-            border: solid .2rem transparent;
-            border-radius: .5rem;
+            border: solid .2em transparent;
+            border-radius: .5em;
             color: white;
         }
         input.connection {
-            width: 25rem;
-            height: 2rem;
+            width: min(25em, 90vw);
+            height: 2em;
         }
 
         button {
             background: linear-gradient(to bottom, #726b95, #625c81);
-            border-radius: .5rem;
-            border: solid .2rem #8a82b3;
-            padding: 1rem;
-            padding-left: 1.5rem;
-            padding-right: 1.5rem;
+            border-radius: .5em;
+            border: solid .2em #8a82b3;
+            padding: 1em;
+            padding-left: 1.5em;
+            padding-right: 1.5em;
             color: white;
-            font-size: 1rem;
+            font-size: 1em;
         }
         button:hover {
             scale: 105%;
@@ -56,6 +57,26 @@
         button:disabled {
             opacity: 50%;
             pointer-events: none;
+        }
+
+        textarea {
+            width: min(25em, 90vw);
+            height: 10em;
+            background: linear-gradient(to bottom, #3a364b, #292636);
+            border-radius: .5em;
+            border: solid .2em #8a82b3;
+            color: white;
+        }
+
+        @media screen and (max-width: 480px) {
+            body {
+                font-size: .8rem;
+            }
+        }
+        @media screen and (max-width: 400px) {
+            body {
+                font-size: .7rem;
+            }
         }
     </style>
 </head>
@@ -82,7 +103,8 @@
         <input class="connection" placeholder="viisin">
         <div><input><input><input><input><input></div>
     </section>
-    <button disabled id="b-copy">kopioi linkki tähän</button>
+    <button disabled id="b-copy">kopioi pyramiiti</button>
+    <textarea placeholder="koodi tulloopi sit tähän myös" readonly id="result"></textarea>
     <script defer type="module">
         // @ts-check
 
@@ -90,13 +112,9 @@
 
         const copyH3 = /** @type {HTMLHeadingElement} */ (document.querySelector("#copied"));
         const copyBtn = /** @type {HTMLButtonElement} */ (document.querySelector("#b-copy"));
+        const copyText = /** @type {HTMLTextAreaElement} */ (document.querySelector("#result"));
 
-        const inputs = Array.from(document.querySelectorAll("input"));
-        inputs.forEach(i => i.addEventListener("input", () => {
-            copyBtn.disabled = inputs.some(i => i.value.length === 0);
-        }));
-
-        copyBtn.addEventListener("click", () => {
+        function calc() {
             /**
              * @param p {ParentNode}
              * @param id {string}
@@ -105,23 +123,34 @@
                 const inp = /** @type {HTMLInputElement} */ (p.querySelector(id));
                 return inp.value;
             }
-            const obj = {
-                title: getValue(document, "#title"),
-                by: getValue(document, "#by"),
-                /** @type {{ [key: string]: { connection: string, values: string[] } }} */
-                categories: {},
-            };
+            const arr = [
+                0,
+                getValue(document, "#title"),
+                getValue(document, "#by"),
+            ];
             document.querySelectorAll("section").forEach(s => {
-                obj.categories[s.id] = {
-                    connection: getValue(s, ".connection"),
-                    values: Array.from(s.querySelectorAll("div > input"))
-                        .map(i => (/** @type {HTMLInputElement} */ (i)).value),
-                };
+                arr.push(getValue(s, ".connection"));
+                Array.from(s.querySelectorAll("div > input"))
+                    .forEach(i => arr.push((/** @type {HTMLInputElement} */ (i)).value));
             });
             let href = window.location.href;
             href = href.slice(0, href.lastIndexOf("/"));
-            const url = `${href}/index.html?game=${Base64.encodeURI(JSON.stringify(obj))}`;
-            navigator.clipboard.writeText(url)
+            return `${href}/index.html?game=${Base64.encodeURI(JSON.stringify(arr))}`;
+        }
+
+        const inputs = Array.from(document.querySelectorAll("input"));
+        inputs.forEach(i => i.addEventListener("input", () => {
+            copyBtn.disabled = inputs.some(i => i.value.length === 0);
+            if (!copyBtn.disabled) {
+                copyText.value = calc();
+            }
+            else {
+                copyText.value = "";
+            }
+        }));
+
+        copyBtn.addEventListener("click", () => {
+            navigator.clipboard.writeText(calc())
                 .then(r => {
                     alert("kopioitu (:");
                 })

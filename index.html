@@ -453,7 +453,71 @@
         const data = sp.get("game");
         if (data) {
             try {
-                loadGame(JSON.parse(Base64.decode(data)));
+                const json = JSON.parse(Base64.decode(data));
+                /** @type {Pyramid} */
+                let pyramid;
+                if (Array.isArray(json)) {
+                    const iter = json.values();
+                    const ver = iter.next().value;
+                    if (typeof ver !== "number") {
+                        throw "uupuupi pyramiittiversio, vika on pyramiitin tekijän " + 
+                            "päässä (niillä on jotenkin rikkinäinen sivu, päivittäminen " + 
+                            "voipi auttaa tahi olla auttamatta)"
+                    }
+                    if (ver > 0) {
+                        throw "liian uusi pyramiittiversio, päivitähän nettisivu";
+                    }
+                    pyramid = {
+                        title: iter.next().value,
+                        by: iter.next().value,
+                        categories: {
+                            one: {
+                                connection: iter.next().value,
+                                values: [
+                                    iter.next().value,
+                                ],
+                            },
+                            two: {
+                                connection: iter.next().value,
+                                values: [
+                                    iter.next().value,
+                                    iter.next().value,
+                                ],
+                            },
+                            three: {
+                                connection: iter.next().value,
+                                values: [
+                                    iter.next().value,
+                                    iter.next().value,
+                                    iter.next().value,
+                                ],
+                            },
+                            four: {
+                                connection: iter.next().value,
+                                values: [
+                                    iter.next().value,
+                                    iter.next().value,
+                                    iter.next().value,
+                                    iter.next().value,
+                                ],
+                            },
+                            five: {
+                                connection: iter.next().value,
+                                values: [
+                                    iter.next().value,
+                                    iter.next().value,
+                                    iter.next().value,
+                                    iter.next().value,
+                                    iter.next().value,
+                                ],
+                            },
+                        },
+                    };
+                }
+                else {
+                    pyramid = json;
+                }
+                loadGame(pyramid);
             }
             catch (e) {
                 alert(`pelin lataaminen epäonnistui: ${e}`);
